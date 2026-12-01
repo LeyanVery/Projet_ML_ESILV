@@ -252,7 +252,10 @@ The notebook was executed end to end in the project environment. It retrieved
 56 repeated predictor rows, and found 21 repeated predictor patterns with
 conflicting targets. The unfitted-state check confirmed that the
 `ColumnTransformer` was not fitted. Code 0 in X3/X4 and repayment-status
-semantics still require confirmation against the dataset documentation.
+semantics still require confirmation against the dataset documentation. A
+post-run review also identified version-dependent VIF intercept handling; the
+notebook now adds a constant explicitly, with current statsmodels 0.15.0 results
+preserved within floating-point precision.
 
 ### Our Decision
 

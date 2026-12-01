@@ -182,3 +182,81 @@ across cross-validation folds.
 ### Our Decision
 
 We adopted the proposed wording without changing other report sections.
+
+## Interaction 4 - Week 2, Step 1: Exploratory Data Analysis
+
+Date: December 1, 2026
+Author: James HIM
+AI Tool: ChatGPT
+
+### Original Prompt
+
+On passe à la Week 2, étape 1 : analyse des données et prétraitement
+(notebook 01_eda). Tu as déjà le contexte du projet (dataset UCI ID 350,
+variables X1-X23, cible Y, 22,12 % de défauts, 56 doublons dont 21 motifs à
+cibles contradictoires, codes 0 non documentés dans X3 et X4).
+
+Règles pour cette étape :
+- Python (pandas, scipy, statsmodels, scikit-learn, matplotlib, seaborn),
+  random_state=42, code et commentaires en anglais.
+- Exploration uniquement : n'ajuste (fit) aucun transformateur sur l'ensemble
+  des données. Tout ce qui apprend des paramètres (scaler, encodeur, sélection,
+  PCA) est défini dans un ColumnTransformer NON ajusté, pour être ajusté plus
+  tard sur le train seul.
+- N'invente aucun chiffre ni aucune référence ; si tu n'es pas sûr qu'une
+  fonction ou un paramètre existe, dis-le.
+- Distingue constat vérifiable / hypothèse / recommandation, et pour chaque
+  choix donne justification, risque, alternative et vérification.
+- Pas de conclusion causale.
+
+Livre le code cellule par cellule, avec pour chacune ce qu'il faut regarder
+dans la sortie :
+a. Inspection : head, dtypes, valeurs manquantes, doublons.
+b. Statistiques descriptives et distributions, globales et selon Y.
+c. value_counts de X2, X3, X4 et X6-X11 : signale les codes non documentés
+   (n'affirme rien sans ces comptages) et propose plusieurs traitements avec
+   leurs risques.
+d. Anomalies : factures négatives, factures supérieures à la limite, outliers
+   par IQR (sans suppression automatique).
+e. Déséquilibre : décris-le sans l'exagérer ; rappelle la PR-AUC d'un
+   classifieur aléatoire à ce taux.
+f. Corrélations (Spearman) et VIF sur X12-X17 et X18-X23, avec des
+   graphiques lisibles (axes, échelle, unités).
+g. Tests univariés avec vérification des hypothèses : chi² (effectifs
+   attendus ≥ 5, sinon test alternatif) ; pour les numériques, normalité puis
+   Mann-Whitney, avec taille d'effet ; correction des tests multiples.
+h. Doublons : analyse et recommandation justifiée, avec risque pour la
+   validation.
+i. ColumnTransformer non ajusté, justifié étape par étape (encodage X2-X4,
+   statut de remboursement ordinal ou numérique, scaling, montants asymétriques).
+j. 3 à 5 features ligne par ligne (utilisation, ratio paiement/facture,
+   nombre de mois en retard) : formule, intérêt financier, gestion de la
+   division par zéro, risque de fuite.
+k. Réduction de dimension : utile ou non, et comment l'évaluer sans fuite.
+
+Termine par "Où tu pourrais te tromper / ce que nous devons vérifier nous-mêmes".
+Ne passe pas aux étapes suivantes.
+
+### AI Response
+
+ChatGPT created the `notebooks/01_eda.ipynb` exploratory notebook for Week 2,
+Step 1. It computes the requested summaries and statistical checks from the
+retrieved dataset, displays proposed engineered features without using them to
+train a model, and defines (but does not fit) a preprocessing `ColumnTransformer`.
+No model training or later project step was performed.
+
+### Verification and Critical Review
+
+The notebook was executed end to end in the project environment. It retrieved
+30,000 rows with 23 features, reproduced a 22.12% positive-class rate, counted
+56 repeated predictor rows, and found 21 repeated predictor patterns with
+conflicting targets. The unfitted-state check confirmed that the
+`ColumnTransformer` was not fitted. Code 0 in X3/X4 and repayment-status
+semantics still require confirmation against the dataset documentation.
+
+### Our Decision
+
+We will review the generated tables, plots, and test outputs against the
+dataset documentation before deciding how to encode categories, handle
+duplicate predictor patterns, or use engineered features. No preprocessing
+transformer has been fitted and no model has been trained.

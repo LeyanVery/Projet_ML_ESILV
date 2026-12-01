@@ -339,3 +339,65 @@ primary evaluation plan. The ungrouped results are retained only as a
 structural comparison, not for model selection. We will verify category
 semantics from the UCI codebook before final encoding. No baseline model has
 been trained.
+
+## Interaction 6 - Week 2, Step 3: Baseline and Calibration
+
+Date: December 1, 2026
+Author: James HIM
+AI Tool: ChatGPT
+
+### Original Prompt
+
+Étape 3 de la Week 2 : baseline et calibration (même notebook).
+On garde le split et la CV de l'étape précédente, tels qu'on les a validés.
+Mêmes règles : tout prétraitement dans un Pipeline, rien d'ajusté hors CV,
+test non utilisé, pas de chiffre ni de référence inventés.
+
+Livre le code cellule par cellule :
+a. DummyClassifier (strategy="prior") comme plancher.
+b. Pipeline LogisticRegression : one-hot pour X2-X4, scaling du numérique,
+   comparaison avec et sans class_weight="balanced", choix de C par CV sur le
+   train uniquement. Explique chaque choix de configuration.
+c. Résultats de CV : moyenne ± écart-type de ROC-AUC, PR-AUC
+   (average_precision), recall, precision, F1 et Brier score, avec rappel de la
+   PR-AUC d'un classifieur aléatoire à 22,12 % de défauts. Pas d'accuracy seule.
+d. Calibration : courbe de calibration et Brier score. Si tu proposes
+   CalibratedClassifierCV, il reste à l'intérieur de la CV.
+e. Seuil de décision choisi sur les prédictions out-of-fold avec une matrice de
+   coûts paramétrable (coût FN = c × coût FP), c étant une hypothèse de notre
+   part. Montre l'effet de plusieurs valeurs de c.
+f. Ne touche pas au jeu de test.
+g. Benchmarks : AUCUN chiffre ni titre d'article de mémoire. Donne uniquement
+   des mots-clés Google Scholar et les critères à comparer (protocole, split,
+   métrique) avant de rapprocher nos résultats d'une publication.
+
+Termine par "Où tu pourrais te tromper / ce que nous devons vérifier
+nous-mêmes". Ne passe pas à l'AutoML.
+
+### AI Response
+
+ChatGPT extended `notebooks/02_split_baseline.ipynb` with a prior dummy and
+LogisticRegression pipelines, comparing unweighted and balanced class weights.
+Each outer grouped fold selects C by inner grouped CV; metrics and calibration
+use outer out-of-fold predictions. Cost-sensitive thresholds are explored over
+explicitly hypothetical FN/FP cost ratios. The holdout is not used for model
+evaluation, and no AutoML step is performed.
+
+### Verification and Critical Review
+
+The complete notebook ran successfully using the validated Step 2 split and
+grouped folds. It produced one outer OOF prediction per training row, fold
+metrics for both LogisticRegression settings and the prior dummy, calibration
+curves, Brier scores, and threshold sensitivity outputs. The test partition was
+not passed to model fitting, tuning, calibration, threshold selection, or
+metric computation. The reported CV results are from nested, training-only
+grouped validation; selected-threshold OOF costs are training-side selection
+criteria and not an independent performance estimate.
+
+### Our Decision
+
+We will review the class-weight, calibration, and cost-sensitivity results
+before choosing a final configuration. The FN/FP ratios are illustrative
+hypotheses pending business justification. The holdout remains reserved for one
+final evaluation after the pipeline and decision threshold are frozen. No
+AutoML has been run.

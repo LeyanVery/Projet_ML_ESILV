@@ -274,9 +274,10 @@ AI Tool: ChatGPT
 
 Étape 2 de la Week 2 : plan d'apprentissage et de test (notebook 02_split_baseline).
 Tu as le contexte du projet. Voici nos décisions issues de l'EDA :
-- Doublons : [ce que vous avez décidé : garder / supprimer / regrouper]
-- Codes non documentés dans X3, X4 (et X6-X11 si présents) : [votre choix]
-- Features retenues : [liste des features ligne par ligne gardées, ou "aucune pour l'instant"]
+- Doublons : toutes les lignes conservées; split groupé (groupes = hash de la
+  ligne de features).
+- Codes X3/X4 : code 0 conservé comme catégorie distincte; X6-X11 numériques.
+- Features retenues : aucune pour la baseline.
 Ne remets pas ces décisions en cause sans me dire comment les vérifier.
 
 Règles : Python + scikit-learn, random_state=42, code et commentaires en anglais.
@@ -302,6 +303,9 @@ f. Explique ce que ce dataset ne permet pas de tester (changement de période
 
 Termine par "Où tu pourrais te tromper / ce que nous devons vérifier
 nous-mêmes". Ne passe pas à la baseline.
+
+Note: placeholders in the original template were completed using the team's
+confirmed decisions from the follow-up clarification.
 
 ### Decision Clarification
 
@@ -339,6 +343,13 @@ primary evaluation plan. The ungrouped results are retained only as a
 structural comparison, not for model selection. We will verify category
 semantics from the UCI codebook before final encoding. No baseline model has
 been trained.
+
+### Follow-up decisions
+
+ChatGPT asked how to handle repeated feature rows, category codes, and derived
+features. The user confirmed that all rows stay and identical feature rows are
+grouped by their feature-row hash; X3/X4 code 0 stays a distinct category,
+X6-X11 stay numeric, and no derived features are retained for the baseline.
 
 ## Interaction 6 - Week 2, Step 3: Baseline and Calibration
 
@@ -401,3 +412,87 @@ before choosing a final configuration. The FN/FP ratios are illustrative
 hypotheses pending business justification. The holdout remains reserved for one
 final evaluation after the pipeline and decision threshold are frozen. No
 AutoML has been run.
+
+### Follow-up decisions
+
+In a later AutoML-threshold follow-up, ChatGPT asked which FN/FP cost ratio
+should be frozen. The user selected c = 5 as a working assumption not validated
+by business data; c = 1, 2, and 10 remain sensitivity scenarios.
+
+## Interaction 7 - Cleaning the Week 2 baseline notebook
+
+Date: December 1, 2026
+Author: James HIM
+AI Tool: ChatGPT
+
+### Original Prompt
+
+Nettoie, harmonise et vérifie le notebook ci-joint. Tout est en anglais
+académique. Règle absolue : ne change NI la logique, NI le split, NI les seeds,
+NI les paramètres, NI les résultats. Si une modification risque de changer un
+résultat, ne la fais pas et signale-la-moi.
+
+PASSE 1 - NETTOYAGE
+1. Supprime toute section "Où tu pourrais te tromper / ce que nous devons
+   vérifier nous-mêmes" (ou équivalent) et tout plan de recherche
+   bibliographique.
+2. Supprime les "Look at:" et toute phrase adressée à nous ("you", "tu") ou à
+   des parties prenantes.
+3. Supprime les répétitions, le code mort, les SimpleImputer sur colonnes sans
+   valeur manquante (remplace par un assert sur l'absence de NaN, si cela ne
+   change aucun résultat) et les commentaires qui paraphrasent la ligne.
+4. Réécris chaque cellule markdown en 2 à 3 phrases : choix, raison, limite.
+   Un titre clair par section, numérotation cohérente. print() courts.
+5. Remplace toute vérification codée en dur ("passed": True) par un vrai
+   calcul. Appelle toute fonction annoncée mais jamais appelée (sur le train
+   seul) ou retire l'annonce. Retire ou reformule en hypothèse toute
+   affirmation non appuyée par une sortie du notebook.
+
+Scope clarification: the requested target was `notebooks/02_split_baseline.ipynb`
+only; the other project files were out of scope for that cleanup.
+
+### AI Response
+
+The requested cleanup was applied to `notebooks/02_split_baseline.ipynb`.
+Markdown was rewritten, the unused training-diagnostics function and its
+imports were removed, imputers were replaced by an explicit missing-value
+assertion, and the hardcoded leakage-check result was changed to a computed
+check. The split, seeds, C grid, class-weight options, and thresholds were
+preserved.
+
+### Verification and Critical Review
+
+The notebook JSON and Python cell syntax were validated. The notebook was
+executed in memory; its training-only grouped-CV metrics matched the previously
+recorded baseline, and no holdout model score was computed. After the user
+asked not to rerun the long notebook, subsequent checks were limited to file
+and structure checks.
+
+## Interaction 8 - Removing notebook cleanup artifacts and caveats
+
+Date: December 1, 2026
+Author: James HIM
+AI Tool: ChatGPT
+
+### Original Prompt
+
+"aussi le build_03...py c'est normal qu'il soit encore la ?"
+
+"bah vu qu'on a deja le note book on peut l'enlever ?"
+
+"att mais dans le note book 1 y'a ausis les truc de ou tu pourrais te tromper
+etc... enleve"
+
+### AI Response
+
+After confirming that the notebook already existed and the builder had no
+repository references, `notebooks/_build_03_automl_v01.py` was removed while
+`notebooks/03_automl_v01.ipynb` was kept. The final "Où tu pourrais te tromper /
+ce que nous devons vérifier nous-mêmes" subsection was removed from
+`notebooks/01_eda.ipynb`; the dimensionality-reduction section was retained.
+
+### Verification and Critical Review
+
+The builder file is absent and the AutoML notebook remains present. The EDA
+notebook JSON was validated after the section removal. The EDA notebook was not
+rerun.

@@ -496,3 +496,24 @@ ce que nous devons vérifier nous-mêmes" subsection was removed from
 The builder file is absent and the AutoML notebook remains present. The EDA
 notebook JSON was validated after the section removal. The EDA notebook was not
 rerun.
+
+## Interaction 9 - Removing the final self-check from the AutoML notebook
+
+Date: December 1, 2026
+Author: James HIM
+AI Tool: ChatGPT
+
+### Original Prompt
+
+"t'as pas suppriime les 'ou tu pourrais te tromper'"
+
+### AI Response
+
+The final "Où tu pourrais te tromper / ce que nous devons vérifier nous-mêmes"
+subsection was removed from `notebooks/03_automl_v01.ipynb`. The preceding
+risks-and-failure-modes discussion and prioritized Week 3 plan were retained.
+
+### Verification and Critical Review
+
+The AutoML notebook JSON was validated and the requested subsection is absent.
+The notebook was not rerun.

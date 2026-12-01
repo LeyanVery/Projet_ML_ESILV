@@ -263,3 +263,79 @@ We will review the generated tables, plots, and test outputs against the
 dataset documentation before deciding how to encode categories, handle
 duplicate predictor patterns, or use engineered features. No preprocessing
 transformer has been fitted and no model has been trained.
+
+## Interaction 5 - Week 2, Step 2: Split and Validation Plan
+
+Date: December 1, 2026
+Author: James HIM
+AI Tool: ChatGPT
+
+### Original Prompt
+
+Étape 2 de la Week 2 : plan d'apprentissage et de test (notebook 02_split_baseline).
+Tu as le contexte du projet. Voici nos décisions issues de l'EDA :
+- Doublons : [ce que vous avez décidé : garder / supprimer / regrouper]
+- Codes non documentés dans X3, X4 (et X6-X11 si présents) : [votre choix]
+- Features retenues : [liste des features ligne par ligne gardées, ou "aucune pour l'instant"]
+Ne remets pas ces décisions en cause sans me dire comment les vérifier.
+
+Règles : Python + scikit-learn, random_state=42, code et commentaires en anglais.
+Aucun transformateur n'est ajusté avant le split. Le jeu de test n'est utilisé
+qu'une seule fois, à la fin. N'invente aucun chiffre ni aucune référence ;
+si tu doutes d'une fonction ou d'un paramètre sklearn, dis-le.
+Distingue constat / hypothèse / recommandation ; pour chaque choix donne
+justification, risque, alternative et vérification.
+
+Livre le code cellule par cellule :
+a. Split 80/20 stratifié (seed 42). Vérifie par assert que les proportions de
+   Y sont proches dans train et test, et qu'il n'y a pas de chevauchement d'index.
+b. CV stratifiée à 5 plis sur le train uniquement.
+c. Doublons : risque s'ils sont à cheval sur train/test ou entre folds. Compare
+   StratifiedKFold et StratifiedGroupKFold (groupes = hash de la ligne de
+   features) et recommande l'un des deux avec leurs limites.
+d. Liste au moins 5 façons concrètes d'introduire une fuite de données dans CE
+   projet, chacune avec une vérification exécutable (assert ou test).
+e. Plan de contrôle du sur-apprentissage et du sous-apprentissage : écart
+   train/CV et courbes d'apprentissage (code inclus).
+f. Explique ce que ce dataset ne permet pas de tester (changement de période
+   économique, un seul mois de cible) et l'impact sur nos conclusions.
+
+Termine par "Où tu pourrais te tromper / ce que nous devons vérifier
+nous-mêmes". Ne passe pas à la baseline.
+
+### Decision Clarification
+
+The user confirmed the following decisions after the initial prompt:
+- Keep all rows, including repeated feature patterns and the 21 patterns with
+  contradictory target labels; do not delete duplicate rows automatically.
+- Use feature-row hashes as groups for both train/holdout and CV splits, and
+  compare with an ungrouped stratified split to measure the structural difference.
+- Preserve code 0 as a distinct nominal level in X3/X4; keep X6-X11 numeric
+  provisionally, pending codebook verification.
+- Retain no engineered row-level features for now.
+
+### AI Response
+
+ChatGPT created `notebooks/02_split_baseline.ipynb` with a grouped stratified
+80/20 holdout, an ungrouped split comparator, five-fold train-only CV
+comparisons, executable leakage checks, and deferred train/CV and learning
+curve diagnostic code. No estimator was fitted and no baseline was run.
+
+### Verification and Critical Review
+
+The notebook was executed end to end. The grouped holdout had 24,000 training
+rows and 6,000 holdout rows, with no shared feature groups and closely matched
+class proportions. The ungrouped comparator shared feature groups across its
+partitions; the ordinary `StratifiedKFold` comparison also split repeated
+patterns across folds, while `StratifiedGroupKFold` did not. All assertions
+passed and the preprocessing `ColumnTransformer` remained unfitted. These
+structural checks do not establish temporal generalization or prove that
+holdout metrics will be used only once in a later modeling step.
+
+### Our Decision
+
+We will keep all observations and use the grouped split and grouped CV as the
+primary evaluation plan. The ungrouped results are retained only as a
+structural comparison, not for model selection. We will verify category
+semantics from the UCI codebook before final encoding. No baseline model has
+been trained.

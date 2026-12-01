@@ -18,9 +18,10 @@ pip install -r requirements.txt
 python src/check_dataset.py
 ```
 
-Open `notebooks/01_eda.ipynb` in VS Code and run its cells from top to bottom
-for the Week 2 exploratory analysis.
+Open `notebooks/01_eda.ipynb` for Week 2 EDA and
+`notebooks/02_split_baseline.ipynb` for the split and validation plan. Run each
+notebook's cells from top to bottom in VS Code.
 
 ## Status
-Week 1 done: topic, dataset, first checks. Week 2, Step 1: exploratory notebook
-prepared; review the data outputs and codebook questions before modeling.
+Week 1 done: topic, dataset, first checks. Week 2, Steps 1-2: EDA and split
+planning notebooks prepared. No baseline model has been trained.

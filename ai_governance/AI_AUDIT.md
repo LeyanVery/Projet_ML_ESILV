@@ -4,9 +4,7 @@ Project: Credit Card Default Prediction Using Machine Learning
 
 Team: Leyan VERY and James HIM
 
-This document records the methodological errors identified in AI-generated suggestions during our project.
-
-For each error, we will explain what was wrong, how we detected it, how we corrected it, and how we verified the correction.
+This document records defects, methodological omissions and implementation risks identified in AI-assisted work through Week 2. Each entry describes the problem, detection, correction and verification. Historical entries retain the checks reported during James HIM’s initial development on December 1, 2026; those checks have not all been independently repeated. The December 2 entries distinguish Leyan VERY’s local executions from AI-assisted code review and testing. Open issues are recorded separately and are not counted as verified corrections.
 
 ## Week 2, Step 1 - VIF Intercept Handling
 
@@ -93,3 +91,90 @@ We reran all training-only cells. The five-fold nested grouped searches,
 baseline comparisons, engineered-feature comparisons, and final training-only
 refit completed; every training row received one outer-fold prediction. The
 holdout scoring cell was not run in this verification.
+
+## Week 2, Steps 2–4 - Missing Training-versus-Validation Diagnostics
+
+Date: December 2, 2026
+
+Review and execution: Leyan VERY, with ChatGPT assistance
+
+### What Was Wrong
+
+During the AI-assisted cleanup of `notebooks/02_split_baseline.ipynb`, the training-diagnostics function was removed. The original AutoML notebook also lacked an explicit comparison of training and outer-validation performance. Consequently, the saved validation metrics alone could not show the size of the generalization gap, despite the project requirement to examine overfitting and underfitting. This was an omission in the evaluation procedure rather than evidence that the existing validation scores were incorrect.
+
+### How We Detected It
+
+James's handover identified the missing controls. The December 2 AI-assisted review confirmed that the baseline and AutoML versions on GitHub lacked the explicit training-versus-validation diagnostic. The AutoML searches also used `return_train_score=False`; no separate comparison of fitted training and outer-validation average precision was recorded.
+
+### How We Corrected It
+
+We added average precision (AP) on each outer training partition and its corresponding outer validation partition, using the refitted model from that fold. The notebooks summarize the fold-level gaps and provide a comparison plot. The grouped split, inner search and outer evaluation protocol were retained. No holdout predictions are required for these diagnostics.
+
+### How We Verified the Correction
+
+Leyan executed both revised notebooks locally and provided their saved outputs. The AI-assisted review confirmed the following mean AP values across outer folds:
+
+| Model | Training AP | Validation AP | Gap |
+| --- | ---: | ---: | ---: |
+| Logistic regression, unweighted baseline | 0.516469 | 0.511707 | 0.004762 |
+| Histogram Gradient Boosting, engineered features | 0.612936 | 0.563438 | 0.049497 |
+| Random Forest, engineered features | 0.702686 | 0.559598 | 0.143088 |
+
+The larger Random Forest gap indicates a greater risk of overfitting in the tested configurations. These comparisons are descriptive; a small gap does not rule out underfitting, and learning curves or further capacity comparisons may be useful in Week 3. The baseline validation AP is reproduced in notebook 03. The models were not independently refitted as part of this audit review.
+
+## Week 2, Step 4 - Premature Holdout Evaluation Risk
+
+Date: December 2, 2026
+
+Review and execution: Leyan VERY, with ChatGPT assistance
+
+### What Was Wrong
+
+The initial `notebooks/03_automl_v01.ipynb` included an unconditional final evaluation cell calling `final_model.predict_proba(X_test)`. Running all cells during Week 2 would therefore score the reserved holdout before the later model-selection and threshold decisions were finalized. The cell was intended for the final assessment, but its default execution conflicted with the planned workflow. This was a leakage-prevention defect, not evidence that the original holdout had already been scored.
+
+### How We Detected It
+
+The AI-assisted review compared the GitHub version of the final evaluation cell with the stated protocol of reserving the holdout until the final model and decision policy are fixed.
+
+### How We Corrected It
+
+We placed the final prediction, metric calculation and grouped bootstrap code behind an explicit `RUN_FINAL_HOLDOUT = False` guard. The evaluation remains available for the final stage but is skipped during normal Week 2 execution.
+
+### How We Verified the Correction
+
+Leyan ran the revised notebook and saved its outputs. The AI-assisted inspection confirmed the false flag, the guarded prediction call and the recorded output: `Final holdout evaluation skipped: reserved for the final model.` No final holdout metrics are present in this execution. This verifies the default execution path, not whether the holdout could have been accessed in an unrecorded earlier run.
+
+## Week 2, Step 4 - Quadratic Memory Use in Threshold Selection
+
+Date: December 2, 2026
+
+Review and execution: Leyan VERY, with ChatGPT assistance
+
+### What Was Wrong
+
+The original AutoML function `cost_threshold_table` constructed a Boolean matrix with `probabilities[:, None] >= thresholds[None, :]`. With n observations and m distinct threshold candidates, this requires O(nm) memory, in addition to temporary arrays for counting false positives and false negatives. For 24,001 training observations and at most 24,002 thresholds, one Boolean matrix alone could occupy about 576 MB (decimal). This was a scalability problem, not an observed out-of-memory crash or an incorrect cost formula.
+
+### How We Detected It
+
+The December 2 AI-assisted code review inspected the original GitHub implementation and compared it with the sorted-probability method already used in notebook 02.
+
+### How We Corrected It
+
+The revised function sorts the predicted probabilities, computes cumulative positive counts and uses `searchsorted` to determine the predictions for each threshold. It retains the same threshold candidates, the same cost function c * FN + FP and the same highest-threshold tie-breaking rule. The main working arrays have linear rather than quadratic size.
+
+### How We Verified the Correction
+
+Leyan executed the revised AutoML notebook successfully. Its saved output for the provisional Gradient Boosting candidate at c = 5 reports 1,369 false negatives, 6,761 false positives and a simulated cost of 13,606.
+
+During the audit review, ChatGPT extracted the revised function directly from the executed notebook and tested it against the original matrix-based computation on 100 seeded synthetic inputs (seed 42), including repeated and constant probabilities. All 400 comparisons across cost ratios 1, 2, 5 and 10 matched for the selected threshold, false negatives, false positives and total cost. This is an AI-executed verification; the students have not independently repeated it. No actual peak-memory measurement or full original-model rerun was performed.
+
+## Open Issues and Reproducibility
+
+The following issues are not presented as resolved AI errors:
+
+- The saved notebook 02 output contains 810 runtime warning occurrences and notebook 03 contains 2,070. The warnings concern division by zero, overflow and invalid values in matrix multiplication. Prediction finiteness checks passed, but the numerical cause and its effect have not been independently established.
+- The original split reported by James was 24,000 training and 6,000 holdout rows. Leyan's current execution uses 24,001 and 5,999, respectively, with no overlapping feature groups. The cause of the difference has not been isolated. Exact dependency versions, data ordering and split indices must be controlled before claiming full reproducibility.
+- The engineered payment and utilization ratios in notebook 03 are not identical to the six-month averages explored in notebook 01. The timing and denominator conventions need financial validation before these variables are retained in a final model.
+- Full-dataset exploratory analysis includes target associations. These observations must not be used to select predictors or tune the final model against holdout outcomes. Further validation must remain training-only.
+
+The initial VIF and logistic-regression parameter entries describe portability risks, not demonstrated incorrect predictions. The initialization-order error, missing diagnostic, holdout guard and threshold memory issue describe different implementation or evaluation defects. The audit does not claim that every entry is a statistical error or that AI-executed checks constitute independent student verification.

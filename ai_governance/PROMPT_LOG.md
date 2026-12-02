@@ -4,8 +4,7 @@ Project: Credit Card Default Prediction Using Machine Learning
 
 Team: Leyan VERY and James HIM
 
-This document records the main interactions with AI tools used during our machine learning project. For each interaction, we will keep the original prompt, the AI's response, the checks we performed, and the decisions we made
-
+This log records six selected high-stakes AI interactions through Week 2. Original prompts are retained in their original language. Responses are summarized, and verification and decisions are recorded separately. Additional substantive AI-assisted work is disclosed in the follow-up notes; routine navigation, file transfers and formatting requests are not reproduced as separate prompts. Historical verification statements describe the checks reported at the time, not an independent rerun of every earlier experiment.
 
 ## Interaction 1 - Dataset Validation and Methodology
 
@@ -158,32 +157,11 @@ The creation of CONTRIBUTIONS.md was discussed but has not yet been completed.
 
 No model has been trained at this stage.
 
-## Interaction 3 - Clarifying the Success Criterion
+### Follow-up: success criterion
 
-Date: November 25, 2026
-Author: James HIM
-AI Tool: Copilot
+On November 25, James HIM also used Copilot to clarify the success criterion in the Week 1 report. The resulting wording compares models with the logistic regression baseline rather than treating Yeh and Lien (2009) as a directly comparable performance target. Fold-to-fold variability is descriptive and should not be treated as a formal significance test. This follow-up is included for traceability. The original Copilot request is preserved in the earlier repository history.
 
-### Original Prompt
-
-Replace the vague success criterion in "Problem formalisation" with a
-cross-validation variability comparison against the logistic regression
-baseline, and clarify that Yeh and Lien [2] are prior scientific work rather
-than a performance target.
-
-### Verification and Critical Review
-
-The previous wording compared our model with Yeh and Lien's findings, then
-clarified that their probability-estimation criterion was not interchangeable
-with ROC-AUC or PR-AUC. The revised criterion compares the model with the
-logistic regression baseline and requires the difference to exceed variability
-across cross-validation folds.
-
-### Our Decision
-
-We adopted the proposed wording without changing other report sections.
-
-## Interaction 4 - Week 2, Step 1: Exploratory Data Analysis
+## Interaction 3 - Week 2, Step 1: Exploratory Data Analysis
 
 Date: December 1, 2026
 Author: James HIM
@@ -264,7 +242,7 @@ dataset documentation before deciding how to encode categories, handle
 duplicate predictor patterns, or use engineered features. No preprocessing
 transformer has been fitted and no model has been trained.
 
-## Interaction 5 - Week 2, Step 2: Split and Validation Plan
+## Interaction 4 - Week 2, Step 2: Split and Validation Plan
 
 Date: December 1, 2026
 Author: James HIM
@@ -351,7 +329,11 @@ features. The user confirmed that all rows stay and identical feature rows are
 grouped by their feature-row hash; X3/X4 code 0 stays a distinct category,
 X6-X11 stay numeric, and no derived features are retained for the baseline.
 
-## Interaction 6 - Week 2, Step 3: Baseline and Calibration
+### Follow-up: local execution on December 2
+
+The later saved outputs from Leyan's notebook 02 show 24,001 training rows and 5,999 holdout rows, with zero shared feature groups. The earlier 24,000/6,000 split is a historical result, not the current split. The ungrouped comparator shares 15 feature groups, covering 31 rows. Both the revised baseline and AutoML notebooks reproduce the current grouped split. The cause of the difference from the earlier execution has not been isolated; package versions and the exact split must be controlled for reproducibility.
+
+## Interaction 5 - Week 2, Step 3: Baseline and Calibration
 
 Date: December 1, 2026
 Author: James HIM
@@ -419,7 +401,7 @@ In a later AutoML-threshold follow-up, ChatGPT asked which FN/FP cost ratio
 should be frozen. The user selected c = 5 as a working assumption not validated
 by business data; c = 1, 2, and 10 remain sensitivity scenarios.
 
-## Interaction 7 - Cleaning the Week 2 baseline notebook
+## Interaction 6 - Cleaning the Week 2 baseline notebook
 
 Date: December 1, 2026
 Author: James HIM
@@ -468,52 +450,43 @@ recorded baseline, and no holdout model score was computed. After the user
 asked not to rerun the long notebook, subsequent checks were limited to file
 and structure checks.
 
-## Interaction 8 - Removing notebook cleanup artifacts and caveats
+### Our Decision
 
-Date: December 1, 2026
-Author: James HIM
+Retain the clearer explanations and executable checks. The removal of the training diagnostics during cleanup was reconsidered on December 2, when explicit training-versus-validation average precision comparisons were restored without scoring the holdout.
+
+## Additional Week 2 AI-assisted work — implementation review and reporting
+
+Date: December 2, 2026  
+Author: Leyan VERY  
 AI Tool: ChatGPT
 
-### Original Prompt
+### Scope of assistance (summary, not a verbatim prompt)
 
-"aussi le build_03...py c'est normal qu'il soit encore la ?"
+Following the initial development by James, Leyan continued the existing workflow in ChatGPT and supplied the three notebooks for review, revision and interpretation. The exchanges were iterative rather than a single formal methodological prompt. The established constraints were to retain the grouped validation protocol, fit learned preprocessing within the training folds, use actual experimental results and reserve the holdout for final evaluation. Routine requests to continue or transfer files are not treated as separate high-stakes prompts.
 
-"bah vu qu'on a deja le note book on peut l'enlever ?"
+### AI-assisted changes
 
-"att mais dans le note book 1 y'a ausis les truc de ou tu pourrais te tromper
-etc... enleve"
+- Revised the explanatory Markdown in notebook 01 without intending to change its Python calculations.
+- Restored explicit training-versus-validation average precision diagnostics in notebook 02 and extended them to the AutoML candidates in notebook 03.
+- Reviewed baseline consistency across notebooks and replaced a memory-intensive threshold calculation with a sorted-probability approach.
+- Disabled final holdout scoring by default in notebook 03.
+- Assisted with interpretation of the saved statistical outputs, model metrics, calibration, cost sensitivity and preliminary literature comparisons.
+- Drafted the English Week 2 report and revised its layout in response to Leyan's feedback. Also assisted with the team contributions document and the organization of this prompt log.
 
-### AI Response
-
-After confirming that the notebook already existed and the builder had no
-repository references, `notebooks/_build_03_automl_v01.py` was removed while
-`notebooks/03_automl_v01.ipynb` was kept. The final "Où tu pourrais te tromper /
-ce que nous devons vérifier nous-mêmes" subsection was removed from
-`notebooks/01_eda.ipynb`; the dimensionality-reduction section was retained.
+James's December 1 follow-up cleanup exchanges also removed the redundant AutoML builder script and self-check sections from the notebooks while retaining the relevant methodological limitations. Those exchanges are summarized here rather than reproduced as separate prompts.
 
 ### Verification and Critical Review
 
-The builder file is absent and the AutoML notebook remains present. The EDA
-notebook JSON was validated after the section removal. The EDA notebook was not
-rerun.
+Leyan executed the revised notebooks locally and provided the saved `.ipynb` files for AI-assisted review. The recorded outputs contain 12, 14 and 11 executed code cells respectively, with no error outputs. The EDA confirms 30,000 observations, 23 predictors, 22.12% defaults, 56 repeated predictor rows beyond the first occurrence and 21 repeated patterns with conflicting labels. Its preprocessing object remains unfitted.
 
-## Interaction 9 - Removing the final self-check from the AutoML notebook
+The saved baseline outputs report a mean outer-fold average precision of 0.5117 for unweighted logistic regression and 0.5077 for balanced logistic regression. Notebook 03 reproduces these baseline scores. Histogram Gradient Boosting with engineered features achieves 0.5634 (ROC-AUC 0.7874), the highest mean validation average precision among the tested candidates. The mean training-to-validation average precision gaps are 0.0048 for the unweighted logistic baseline, 0.0495 for this Gradient Boosting candidate and 0.1431 for Random Forest with engineered features. These are exploratory diagnostics, not formal significance tests or proof that underfitting is absent.
 
-Date: December 1, 2026
-Author: James HIM
-AI Tool: ChatGPT
+Notebook 03 records that final holdout evaluation was skipped; the code sets `RUN_FINAL_HOLDOUT = False`. The threshold cost ratio of five remains a hypothetical scenario. Costs optimized on out-of-fold predictions are not independent estimates of deployment cost.
 
-### Original Prompt
+The saved outputs contain 810 runtime warning occurrences in notebook 02 and 2,070 in notebook 03. Finite prediction checks passed, but the warnings have not been independently resolved. The AI reported checking equivalence of the revised threshold calculation on simulated data; the team has not independently repeated that equivalence test. The recorded package versions include scikit-learn 1.6.1 and statsmodels 0.14.6 on Leyan's execution; they differ from versions reported earlier by James.
 
-"t'as pas suppriime les 'ou tu pourrais te tromper'"
+The report is based on the saved notebook outputs, not on invented experimental metrics. Its layout was reviewed and revised, and the final Word file was placed in the local repository. Published-study comparisons remain provisional because evaluation protocols differ; the students must be able to defend the sources and methodology.
 
-### AI Response
+### Our Decision
 
-The final "Où tu pourrais te tromper / ce que nous devons vérifier nous-mêmes"
-subsection was removed from `notebooks/03_automl_v01.ipynb`. The preceding
-risks-and-failure-modes discussion and prioritized Week 3 plan were retained.
-
-### Verification and Critical Review
-
-The AutoML notebook JSON was validated and the requested subsection is absent.
-The notebook was not rerun.
+Retain unweighted logistic regression as the reference baseline and treat Histogram Gradient Boosting as the leading provisional candidate for Week 3. Keep the final holdout reserved, investigate numerical warnings and reproducibility, and verify feature definitions and financial assumptions before final model selection. AI assistance in code, analysis, writing and documentation is disclosed; no independent student verification is claimed for checks that were only reported by the AI.

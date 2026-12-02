@@ -1,30 +1,89 @@
 # Credit Card Default Prediction – ESILV ML Project 2026
 
-Finance specialization – Leyan VERY & James HIM
+**Finance specialization – Leyan VERY & James HIM**
 
-## Goal
-Predict whether a credit card customer will default next month, using the
-UCI "Default of Credit Card Clients" dataset (ID 350).
+## Project Objective
 
-## Repository structure
-- `src/` – scripts
-- `notebooks/` – Week 2 analysis notebooks
-- `report/` – project reports
-- `ai_governance/` – `PROMPT_LOG.md` and `AI_AUDIT.md`
+This project aims to predict the probability of credit card default in the following month using machine learning. We compare predictive performance, probability calibration and the financial implications of classification errors.
 
-## Setup
+## Dataset
+
+We use the UCI Default of Credit Card Clients dataset (ID 350).
+
+- 30,000 observations
+- 23 explanatory variables
+- 6,636 defaults (22.12%)
+- 23,364 non-defaults (77.88%)
+- No missing values in the original predictors
+
+Source: https://doi.org/10.24432/C55S3H
+
+## Repository Structure
+
+- `src/` – Dataset validation script.
+- `notebooks/01_eda.ipynb` – Exploratory data analysis and preprocessing.
+- `notebooks/02_split_baseline.ipynb` – Grouped validation, baseline models, calibration and financial thresholds.
+- `notebooks/03_automl_v01.ipynb` – Initial AutoML experiments and model comparison.
+- `report/` – Week 1 and Week 2 reports.
+- `ai_governance/` – AI prompt log and audit.
+- `CONTRIBUTIONS.md` – Individual and collaborative contributions.
+- `requirements.txt` – Pinned Python dependencies.
+
+## Installation
+
+The reference environment for the Week 2 results uses Python 3.9.6 on macOS.
+
 ```bash
-pip install -r requirements.txt
-python src/check_dataset.py
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
 ```
 
-Open `notebooks/01_eda.ipynb` for Week 2 EDA and
-`notebooks/02_split_baseline.ipynb` for the split, nested-CV baseline,
-calibration, and cost-threshold analysis. Run the notebook's cells from top to
-bottom in VS Code; reserve the holdout for one final model evaluation.
+## Execution
 
-## Status
-Week 1 done: topic, dataset, first checks. Week 2, Steps 1-3: EDA, grouped
-validation, nested-CV baseline, calibration, and threshold sensitivity
-completed. The holdout has not been used for model scoring and remains reserved
-for one final evaluation; AutoML has not been run.
+Run the initial dataset validation:
+
+```bash
+python3 src/check_dataset.py
+```
+
+Open the notebooks in VS Code or a compatible Jupyter environment, select the project Python environment and execute them in numerical order.
+
+An internet connection is required to retrieve the dataset from the UCI repository.
+
+All random seeds are set to 42 where applicable. Learned preprocessing steps are fitted within training folds.
+
+The final holdout evaluation is disabled by default and must remain disabled until the final model and decision threshold are selected.
+
+## Preliminary Results – Week 2
+
+The following results are mean scores from five-fold outer grouped cross-validation.
+
+| Model | Average Precision | ROC-AUC |
+| --- | ---: | ---: |
+| Dummy Classifier | 0.2223 | 0.5000 |
+| Logistic Regression | 0.5117 | 0.7509 |
+| Balanced Logistic Regression | 0.5077 | 0.7526 |
+| Random Forest | 0.5596 | 0.7823 |
+| Histogram Gradient Boosting | 0.5634 | 0.7874 |
+
+Logistic regression remains the reference baseline. Histogram Gradient Boosting with engineered features is the leading provisional candidate.
+
+These results are cross-validation estimates, not final test scores.
+
+## Reproducibility and Limitations
+
+The main dependency versions are pinned in `requirements.txt`. Numerical warnings and differences between execution environments are documented in the AI audit. Exact numerical reproducibility across platforms has not yet been established.
+
+The dataset represents a single historical target period and does not establish performance under different economic conditions. Financial misclassification costs are hypothetical scenarios.
+
+## Project Progress
+
+- **Week 1:** Dataset selection, problem definition and initial validation completed.
+- **Week 2:** Exploratory analysis, preprocessing, baseline implementation and preliminary AutoML evaluation completed.
+- **Week 3:** Model optimization, further experiments and ensemble methods.
+- **Week 4:** Final evaluation, report and presentation.
+
+## AI Governance
+
+AI assistance is documented in `ai_governance/PROMPT_LOG.md` and `ai_governance/AI_AUDIT.md`. Individual contributions are described in `CONTRIBUTIONS.md`.

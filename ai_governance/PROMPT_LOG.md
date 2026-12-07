@@ -4,7 +4,7 @@ Project: Credit Card Default Prediction Using Machine Learning
 
 Team: Leyan VERY and James HIM
 
-This log records six selected high-stakes AI interactions through Week 2. Original prompts are retained in their original language. Responses are summarized, and verification and decisions are recorded separately. Additional substantive AI-assisted work is disclosed in the follow-up notes; routine navigation, file transfers and formatting requests are not reproduced as separate prompts. Historical verification statements describe the checks reported at the time, not an independent rerun of every earlier experiment.
+This log records six selected high-stakes AI interactions through Week 2, followed by summaries of substantive Week 3 assistance. Original prompts are retained in their original language. Responses are summarized, and verification and decisions are recorded separately. Additional substantive AI-assisted work is disclosed in the follow-up notes; routine navigation, file transfers and formatting requests are not reproduced as separate prompts. Historical verification statements describe the checks reported at the time, not an independent rerun of every earlier experiment.
 
 ## Interaction 1 - Dataset Validation and Methodology
 
@@ -490,3 +490,151 @@ The report is based on the saved notebook outputs, not on invented experimental 
 ### Our Decision
 
 Retain unweighted logistic regression as the reference baseline and treat Histogram Gradient Boosting as the leading provisional candidate for Week 3. Keep the final holdout reserved, investigate numerical warnings and reproducibility, and verify feature definitions and financial assumptions before final model selection. AI assistance in code, analysis, writing and documentation is disclosed; no independent student verification is claimed for checks that were only reported by the AI.
+
+## Week 3 interactions - reconstructed summaries
+
+The following entries summarize the Week 3 assistance reflected in the available conversation record, audit and saved notebook. They are not verbatim prompts or complete transcripts. The project files do not preserve the dates or individual authors for these exchanges, so neither is assigned here. The entries are ordered by workstream rather than by a recoverable timestamp.
+
+### Interaction 7 - Week 3 planning and continuity
+
+#### User request (summary, not verbatim)
+
+The Week 3 work was to extend the Week 2 comparison through deeper optimization and ensemble experiments while keeping the established training-only evaluation protocol. The objectives included comparing additional models, testing experimental financial features, reviewing probability quality and decision thresholds, and leaving the reserved holdout for the final stage.
+
+#### AI Response
+
+ChatGPT assisted in organizing the work around model pipelines, nested grouped searches, outer-fold comparison, feature-option testing, ensemble evaluation and a final training-only threshold analysis. This is a summary of the assistance and workflow, not a reconstructed quotation.
+
+#### Verification and Critical Review
+
+The saved notebook records the UCI dataset, a 24,000-row training partition and a 6,000-row holdout. It reports five outer grouped folds, and its final output states that the holdout was not evaluated. The Week 2 report separately records a 24,001/5,999 split in a later execution; the reason for the difference is not established by the available files.
+
+#### Our Decision
+
+We retained the grouped, training-only workflow for Week 3 and kept final model selection and holdout scoring for Week 4. The split difference remains a reproducibility point to resolve.
+
+### Interaction 8 - Model comparison and hyperparameter optimization
+
+#### User request (summary, not verbatim)
+
+The model comparison was expanded to Logistic Regression, Decision Tree, Random Forest and HistGradientBoosting, with a soft-voting experiment. XGBoost and a prior DummyClassifier baseline were also added. The search was to use the actual parameter spaces in the notebook and rank models by average precision.
+
+#### AI Response
+
+ChatGPT assisted with explanations and implementation of randomized searches inside the nested grouped folds, and with the XGBoost and DummyClassifier workflow. XGBoost was treated as an additional tabular boosting model, not as a replacement for the four main model families. The soft-voting model combines the fold-specific best Logistic Regression, Random Forest and HistGradientBoosting estimators with equal weights.
+
+#### Verification and Critical Review
+
+The notebook specifies four randomized configurations per outer fold for each of the four main model families and eight per fold for XGBoost. Its saved XGBoost output records five outer folds and 40 randomized configurations, each evaluated over five inner folds. The saved comparison contains results for all seven models, including the DummyClassifier.
+
+#### Our Decision
+
+We retained average precision as the search and ranking metric and used the saved outer-fold results for comparison. XGBoost remained an additional experiment. No single fold's selected hyperparameters are presented as a final fitted model.
+
+### Interaction 9 - Grouped validation and leakage prevention
+
+#### User request (summary, not verbatim)
+
+The validation design needed to keep rows with identical explanatory variables in the same partition. The request also retained preprocessing inside the folds and excluded predictive use of the holdout.
+
+#### AI Response
+
+ChatGPT explained and helped implement feature-row hashes as groups with StratifiedGroupKFold for both the outer and inner splits. The approach prevents identical feature patterns from crossing folds; it does not establish that repeated rows belong to the same customer. Preprocessing and model fitting remain within each training fold.
+
+#### Verification and Critical Review
+
+The saved split output records zero shared feature groups between training and holdout, five outer grouped folds, and no holdout evaluation. The notebook's inner searches also use grouped splits. These checks address repeated feature patterns but cannot establish temporal generalization or eliminate all possible sources of leakage.
+
+#### Our Decision
+
+We kept all observations and grouped on the explanatory-feature rows rather than removing duplicates. The holdout remained reserved for a later final evaluation.
+
+### Interaction 10 - Experimental feature engineering
+
+#### User request (summary, not verbatim)
+
+The three financial features were to remain experimental and be tested both with and without them, rather than assumed to improve prediction. The preprocessing had to remain within the folds.
+
+#### AI Response
+
+ChatGPT assisted with the pipeline implementation of statement-to-limit ratio (X12/X1), payment-to-statement ratio (X18/X12) and the count of positive status codes across X6-X11. A zero denominator produces a missing value; the numeric imputer is fitted within the training pipeline. The discussion treated these as candidate predictors, not causal explanations.
+
+#### Verification and Critical Review
+
+The saved feature-selection table reports that Logistic Regression and HistGradientBoosting selected the engineered-feature option in 5/5 folds, XGBoost in 4/5, Random Forest in 3/5 and Decision Tree in 2/5. These frequencies describe the search choices. They do not measure feature importance or isolate the effect of any individual feature.
+
+#### Our Decision
+
+We retained the on/off comparison and reported selection frequency without claiming that the features caused better performance. Their financial meaning, including the interpretation of positive status codes and ratio denominators, still requires review.
+
+### Interaction 11 - Metrics, generalization and ensemble interpretation
+
+#### User request (summary, not verbatim)
+
+The results needed to be compared using ROC-AUC, average precision, recall, precision, F1 and Brier score, with threshold-based metrics identified as such. Training-versus-validation AP gaps and the soft-voting outcome also needed interpretation.
+
+#### AI Response
+
+ChatGPT assisted with explaining the metrics and distinguishing ranking performance from decisions made at a fixed threshold. It also helped frame the AP gaps as descriptive evidence about fit, not proof that a model generalizes better, and the soft-voting result as specific to the tested models and equal weights.
+
+#### Verification and Critical Review
+
+The saved comparison reports mean outer-fold AP of 0.56283 for HistGradientBoosting, 0.56060 for XGBoost and 0.55793 for soft voting. Recall, precision and F1 are reported at 0.5. The mean AP gaps are 0.05796 for HistGradientBoosting, 0.04841 for XGBoost and 0.17932 for Random Forest. The notebook presents fold standard deviations as descriptive variation, not significance tests.
+
+#### Our Decision
+
+HistGradientBoosting was retained as the provisional leader by mean outer-fold AP, with XGBoost close behind. The soft-voting model did not outperform the best individual model in this experiment; this result was not generalized to ensemble methods overall. No final generalization claim was made from the OOF results.
+
+### Interaction 12 - Cost-sensitive decision thresholds
+
+#### User request (summary, not verbatim)
+
+The threshold analysis was to compare false-negative to false-positive cost ratios of 1:1, 2:1, 5:1 and 10:1, and report a provisional threshold for the selected 5:1 scenario.
+
+#### AI Response
+
+ChatGPT assisted with explaining the cost function, Cost = c x FN + FP, and how lowering the threshold changes false negatives and false positives. It also emphasized that choosing and evaluating a threshold on the same pooled OOF predictions can make the resulting cost optimistic.
+
+#### Verification and Critical Review
+
+For HistGradientBoosting, the saved notebook reports the following for c = 1, 2, 5 and 10 respectively: thresholds 0.498348, 0.307802, 0.152069 and 0.101754; corresponding costs 4,248, 7,169, 13,344 and 16,690. The holdout was not used for this analysis.
+
+#### Our Decision
+
+The 5:1 ratio remains a working scenario, not a business-validated estimate of losses or intervention costs. The threshold 0.152069 is provisional, and its OOF cost is not presented as an unbiased estimate of performance on new data.
+
+### Interaction 13 - Correction of an AI misinterpretation of the threshold table
+
+#### User request (summary, not verbatim)
+
+After ChatGPT questioned whether the threshold selection was consistent, the user supplied the complete threshold function and independently checked the relevant values directly in Python.
+
+#### AI Response
+
+ChatGPT had initially misread the visually misaligned table. It relied on the 1:1 cost-scenario results instead of comparing the selected 5:1 scenario, then incorrectly suggested that the threshold-selection code might be wrong. After the user's audit, ChatGPT corrected its interpretation. This was an AI reading error, not a code defect.
+
+#### Verification and Critical Review
+
+The independent check confirmed that, for HistGradientBoosting at c = 5, threshold 0.152069 gives FN = 1,081, FP = 7,939 and cost = 13,344. At threshold 0.5, the c = 5 cost calculation gives FN = 3,370, FP = 884 and cost = 17,734. The original function was correct and required no change.
+
+#### Our Decision
+
+The user corrected the AI interpretation before finalizing the analysis. The temporary diagnostic cell was used only to check the values and was subsequently removed. The incident reinforces that displayed AI-generated tables must be checked against raw values and independent calculations; methodological and technical validation remains the user's responsibility.
+
+### Interaction 14 - Week 3 report preparation
+
+#### User request (summary, not verbatim)
+
+The report was to present the Week 3 method and saved results in clear academic English, follow the existing report style, avoid invented results and keep all conclusions provisional until the final holdout evaluation.
+
+#### AI Response
+
+ChatGPT assisted with organizing the report around the validation protocol, models and searches, outer-fold metrics, generalization gaps, ensemble results, cost scenarios, feature selection and next steps. The report text was based on saved notebook outputs rather than a new experiment.
+
+#### Verification and Critical Review
+
+The saved notebook contains the model comparison and threshold outputs cited in the report. The report describes HistGradientBoosting as provisional, identifies the same-OOF threshold selection as exploratory, and states that the holdout was not evaluated.
+
+#### Our Decision
+
+The Week 3 report presents the results as training-only cross-validation evidence. Final model fitting, threshold confirmation and one holdout evaluation remain for Week 4.

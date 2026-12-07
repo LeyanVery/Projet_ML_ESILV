@@ -4,7 +4,7 @@ Project: Credit Card Default Prediction Using Machine Learning
 
 Team: Leyan VERY and James HIM
 
-This document records defects, methodological omissions and implementation risks identified in AI-assisted work through Week 2. Each entry describes the problem, detection, correction and verification. Historical entries retain the checks reported during James HIM’s initial development on December 1, 2026; those checks have not all been independently repeated. The December 2 entries distinguish Leyan VERY’s local executions from AI-assisted code review and testing. Open issues are recorded separately and are not counted as verified corrections.
+This document records defects, methodological omissions and implementation risks identified in AI-assisted work through Week 3. Each entry describes the problem, detection, correction and verification. Historical entries retain the checks reported during James HIM’s initial development on December 1, 2026; those checks have not all been independently repeated. The December 2 entries distinguish Leyan VERY’s local executions from AI-assisted code review and testing. Open issues are recorded separately and are not counted as verified corrections.
 
 ## Week 2, Step 1 - VIF Intercept Handling
 
@@ -178,3 +178,25 @@ The following issues are not presented as resolved AI errors:
 - Full-dataset exploratory analysis includes target associations. These observations must not be used to select predictors or tune the final model against holdout outcomes. Further validation must remain training-only.
 
 The initial VIF and logistic-regression parameter entries describe portability risks, not demonstrated incorrect predictions. The initialization-order error, missing diagnostic, holdout guard and threshold memory issue describe different implementation or evaluation defects. The audit does not claim that every entry is a statistical error or that AI-executed checks constitute independent student verification.
+
+## Week 3 - Optimization and Reporting
+
+AI assistance was used for code explanations, debugging, methodological discussion, model comparison and report preparation. The Week 3 notebook uses nested `StratifiedGroupKFold` validation: hyperparameter searches and preprocessing are confined to training folds, and results are summarized from outer-fold predictions. The reserved holdout was not scored. HistGradientBoosting is a provisional choice by mean outer-fold average precision, and the threshold scenario is exploratory rather than a business-validated decision rule.
+
+The team checked the code and saved experimental outputs against the notebook. AI-generated explanations remain subject to review: they do not establish feature validity, business costs, fairness, temporal generalization or final holdout performance.
+
+### Cost-Threshold Table Interpretation Error
+
+#### What Was Wrong
+
+ChatGPT initially misread the cost-threshold table because its displayed columns were visually misaligned. It relied on the results for the 1:1 cost scenario instead of comparing the results for the selected 5:1 scenario, and incorrectly suggested that the selected threshold was inconsistent. It then suggested that the threshold-selection code might need correction. This was an interpretation error by the AI, not a defect in the threshold function.
+
+#### How We Detected It
+
+The user supplied the complete original function and a direct Python audit of the calculations. For HistGradientBoosting at c = 5, the audit confirmed that threshold 0.152069 gives FN = 1,081, FP = 7,939 and cost = 13,344. At threshold 0.5, it gives FN = 3,370, FP = 884 and cost = 17,734.
+
+#### Correction and Verification
+
+The user checked the calculations and corrected ChatGPT's interpretation before the analysis was finalized. The original threshold-selection function was correct and did not need modification. The temporary threshold diagnostic cell was used only for checking and was subsequently removed.
+
+This incident shows why displayed tables should be checked against their raw values and direct calculations. Human verification remains necessary, especially when an AI interpretation could lead to an unnecessary code change.

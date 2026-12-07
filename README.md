@@ -24,7 +24,8 @@ Source: https://doi.org/10.24432/C55S3H
 - `notebooks/01_eda.ipynb` – Exploratory data analysis and preprocessing.
 - `notebooks/02_split_baseline.ipynb` – Grouped validation, baseline models, calibration and financial thresholds.
 - `notebooks/03_automl_v01.ipynb` – Initial AutoML experiments and model comparison.
-- `report/` – Week 1 and Week 2 reports.
+- `notebooks/04_week3_optimization.ipynb` – Nested grouped optimization, ensemble comparison and XGBoost.
+- `report/` – `report_week1.docx`, `report_week2.docx` and `report_week3.docx`.
 - `ai_governance/` – AI prompt log and audit.
 - `CONTRIBUTIONS.md` – Individual and collaborative contributions.
 - `requirements.txt` – Pinned Python dependencies.
@@ -53,7 +54,7 @@ An internet connection is required to retrieve the dataset from the UCI reposito
 
 All random seeds are set to 42 where applicable. Learned preprocessing steps are fitted within training folds.
 
-The final holdout evaluation is disabled by default and must remain disabled until the final model and decision threshold are selected.
+The final holdout evaluation is reserved for Week 4. It was not scored during the Week 3 experiments.
 
 ## Preliminary Results – Week 2
 
@@ -81,7 +82,7 @@ The dataset represents a single historical target period and does not establish 
 
 - **Week 1:** Dataset selection, problem definition and initial validation completed.
 - **Week 2:** Exploratory analysis, preprocessing, baseline implementation and preliminary AutoML evaluation completed.
-- **Week 3:** Model optimization, further experiments and ensemble methods.
+- **Week 3:** Nested grouped optimization, XGBoost and ensemble comparison completed on the training partition. HistGradientBoosting leads by mean outer-fold average precision, with XGBoost close behind. The final model and threshold remain provisional; the holdout is reserved for Week 4.
 - **Week 4:** Final evaluation, report and presentation.
 
 ## AI Governance

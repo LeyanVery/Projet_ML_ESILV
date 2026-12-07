@@ -4,7 +4,7 @@ Project: Credit Card Default Prediction Using Machine Learning
 
 Team: Leyan VERY and James HIM
 
-This log records six selected high-stakes AI interactions through Week 2, followed by summaries of substantive Week 3 assistance. Original prompts are retained in their original language. Responses are summarized, and verification and decisions are recorded separately. Additional substantive AI-assisted work is disclosed in the follow-up notes; routine navigation, file transfers and formatting requests are not reproduced as separate prompts. Historical verification statements describe the checks reported at the time, not an independent rerun of every earlier experiment.
+This log records six selected high-stakes AI interactions through Week 2, followed by summaries of substantive Week 3 and Week 4 assistance. Original prompts are retained in their original language. Responses are summarized, and verification and decisions are recorded separately. Additional substantive AI-assisted work is disclosed in the follow-up notes; routine navigation, file transfers and formatting requests are not reproduced as separate prompts. Historical verification statements describe the checks reported at the time, not an independent rerun of every earlier experiment.
 
 ## Interaction 1 - Dataset Validation and Methodology
 
@@ -638,3 +638,29 @@ The saved notebook contains the model comparison and threshold outputs cited in 
 #### Our Decision
 
 The Week 3 report presents the results as training-only cross-validation evidence. Final model fitting, threshold confirmation and one holdout evaluation remain for Week 4.
+
+## Week 4 follow-up - Final evaluation and critical review
+
+Date: December 7, 2026
+Author: Leyan VERY
+AI Tool: ChatGPT
+
+### User request (summary, not verbatim)
+
+Review the completed Week 3 work, correct only necessary issues, execute the final evaluation, and update the existing English report and presentation using actual notebook outputs. The user also asked whether the final results were satisfactory. This entry summarizes several exchanges rather than presenting a reconstructed original prompt.
+
+### AI Response
+
+ChatGPT reviewed the Week 3 repository and assisted with correcting the missing early definition of `mean_ap`. It helped resolve the macOS XGBoost import issue by installing Homebrew and libomp. It then prepared notebook 05, using Histogram Gradient Boosting as the final candidate, a training-only hyperparameter search, the previously selected HGB threshold, and grouped bootstrap intervals. ChatGPT helped interpret the results and generated revised report and presentation drafts. The user executed the notebooks locally and supplied their saved outputs.
+
+### Verification and Critical Review
+
+The local notebook 04 completed without recorded errors under Python 3.9.6, scikit-learn 1.6.1 and XGBoost 2.1.4. The seven-model comparison gives mean outer-fold AP of 0.56324 for XGBoost and 0.56296 for HGB. The difference is descriptive, not evidence of statistical superiority. James's original Week 3 execution used a different environment and split; its historical results remain in the Week 3 report and earlier log entries.
+
+Notebook 05 verifies the local data and holdout fingerprints and zero shared feature groups between its 24,001 development and 5,999 holdout rows. All seven code cells completed without recorded errors. The final HGB model has AP 0.549488, ROC-AUC 0.785734 and Brier score 0.180410. Grouped bootstrap intervals use 1,000 replicates. The local holdout has 1,300 defaults. Under the assumed FN/FP cost ratio of 5, the locked threshold 0.16283 gives 25 FN, 4,167 FP and cost 4,292; the prespecified 0.50 comparator gives 480 FN, 964 FP and cost 3,364. The dummy Brier score is 0.169774.
+
+The review identified an important methodological limitation: the final refit uses balanced class weights, while the locked threshold comes from pooled predictions of fold-specific Week 3 models. Threshold transfer and calibration were not separately confirmed on training-only predictions of the final configuration. The lower threshold performs worse than 0.50 under the assumed cost scenario on the local holdout. The exact overlap between the two students' holdout partitions has not been established.
+
+### Our Decision
+
+Retain the completed HGB evaluation as an internal local holdout assessment, not an independently untouched team-wide test. Report both thresholds, the unfavorable calibration and cost results, and the limitations without optimizing again on the observed test. The 0.50 result is a comparator, not a newly validated deployment policy. The final model was selected as a pragmatic near-tie compromise before local holdout scoring, rather than as the strict AP winner of Leyan's Week 3 run. AI assistance in code, debugging, analysis, report and slides is disclosed. Further independent validation and training-only threshold confirmation would be required for deployment. Student review of the final documents remains necessary.

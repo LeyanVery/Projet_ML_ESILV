@@ -200,3 +200,37 @@ The user supplied the complete original function and a direct Python audit of th
 The user checked the calculations and corrected ChatGPT's interpretation before the analysis was finalized. The original threshold-selection function was correct and did not need modification. The temporary threshold diagnostic cell was used only for checking and was subsequently removed.
 
 This incident shows why displayed tables should be checked against their raw values and direct calculations. Human verification remains necessary, especially when an AI interpretation could lead to an unnecessary code change.
+
+## Week 3 - Missing Early Metric Summary and Local Execution
+
+Date: December 7, 2026
+Review and execution: Leyan VERY, with ChatGPT assistance
+
+### What Was Wrong
+
+The original Week 3 notebook contained an empty summary cell with retained outputs. The subsequent cost and calibration cell referenced `mean_ap`, but its next definition appeared later in the notebook. A clean sequential execution could therefore fail because the variable had not yet been defined. This is an execution-order defect, not evidence that the earlier saved metrics were fabricated or incorrect.
+
+### Correction and Verification
+
+The AI-assisted review identified the missing definition and proposed computing `mean_ap` from `fold_metric_records` immediately after the initial nested training loop. Leyan applied the change and executed the notebook locally. Inspection of the supplied notebook confirms an early metric summary, sequential execution counts 1 to 11, seven evaluated models and no saved error output. XGBoost initially failed to import on macOS; after Homebrew and libomp installation, XGBoost 2.1.4 imported successfully and the notebook completed. The installation issue is an environment dependency problem rather than a statistical model error.
+
+## Week 4 - Threshold Transfer and Probability Calibration (Unresolved Limitation)
+
+Date: December 7, 2026
+Review and execution: Leyan VERY, with ChatGPT assistance
+
+### What Was Wrong
+
+The AI-assisted final evaluation locked the Week 3 HGB threshold of 0.16283 and then performed a new training-only hyperparameter search and refit. It did not first verify that the threshold was appropriate for the final configuration using training-only out-of-fold predictions. The final search selected `class_weight="balanced"`, which can change probability estimates. This is a methodological omission in threshold transfer, not proof that class weighting alone caused the observed result.
+
+### How We Detected It
+
+The supplied notebook 05 reports a Brier score of 0.180410, compared with 0.169774 for the constant-prevalence dummy. The locked threshold yields 25 false negatives and 4,167 false positives (cost 4,292), whereas 0.50 yields 480 false negatives and 964 false positives (cost 3,364). The observed cost at the locked threshold is approximately 27.6% higher under the assumed FN/FP ratio of 5. The final model nevertheless achieves ROC-AUC 0.785734 and AP 0.549488.
+
+### Response and Remaining Limitation
+
+We did not retune the model or threshold using the observed holdout. Instead, the final reporting retains both threshold results, the poor probability score relative to the dummy, and the limitation. A future study should establish calibration and threshold selection using training-only predictions for the intended final fitting procedure and evaluate the frozen policy on new independent data. This issue is disclosed as unresolved, not as a verified technical correction.
+
+## Week 4 - Cross-Environment Holdout Independence (Unresolved Limitation)
+
+James's original Week 3 run used 24,000 development rows and 6,000 holdout rows. Leyan's Weeks 2–4 local runs use 24,001 and 5,999 rows. The local Week 4 notebook verifies its own fingerprints and group separation, but the overlap with James's training partition was not established. The exact cause of the partition difference has not been isolated; package versions differ. The AI-assisted review initially proposed comparing both holdout index sets, but this comparison was not completed. Therefore, the final results are reported as internal local validation, not as a proven untouched test across all team experiments. No claim is made that contamination actually occurred for a specific observation. Historical outputs and the final internal evaluation must remain distinguishable.
